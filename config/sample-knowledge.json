@@ -1,0 +1,37 @@
+{
+  "documents": [
+    {
+      "id": "intro-001",
+      "slug": "getting-started",
+      "title": "Getting Started",
+      "content": "This page explains how to initialize and query a neutral knowledge base.",
+      "entities": [
+        {
+          "type": "concept",
+          "name": "KnowledgeBase",
+          "description": "Domain-neutral documentation model"
+        }
+      ],
+      "topics": ["ingestion", "search"],
+      "examples": [
+        {
+          "title": "Basic Search",
+          "summary": "Run a full-text query",
+          "content": "Use search_docs with query='initialize'.",
+          "tags": ["search", "tool"]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "goalPattern": "onboard|start|initialize",
+      "actionName": "bootstrap_knowledge",
+      "description": "Create source config, ingest docs, validate search.",
+      "template": {
+        "steps": ["create_source", "run_ingest", "run_search"],
+        "required": ["source", "storage"]
+      }
+    }
+  ]
+}

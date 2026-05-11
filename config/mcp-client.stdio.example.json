@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "knowledgebase": {
+      "command": "npm",
+      "args": ["run", "mcp"],
+      "cwd": "d:/NestJS/mcp-in-controll",
+      "env": {
+        "DB_PATH": "./data/knowledge.db",
+        "KNOWLEDGE_SOURCES_FILE": "./config/sources.json"
+      }
+    }
+  }
+}

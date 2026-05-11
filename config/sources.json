@@ -1,0 +1,7 @@
+[
+  {
+    "name": "knowledgebase-local",
+    "type": "file",
+    "location": "./config/sample-knowledge.json"
+  }
+]
