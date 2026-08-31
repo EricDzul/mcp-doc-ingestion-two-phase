@@ -1,9 +1,9 @@
 {
   "mcpServers": {
     "knowledgebase": {
-      "command": "npm",
-      "args": ["run", "mcp"],
-      "cwd": "d:/NestJS/mcp-in-controll",
+      "command": "node",
+      "args": ["dist/apps/app-mcp-server/src/index.js"],
+      "cwd": "d:/NestJS/mcp-incontroller-2",
       "env": {
         "DB_PATH": "./data/knowledge.db",
         "KNOWLEDGE_SOURCES_FILE": "./config/sources.json"

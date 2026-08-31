@@ -2,6 +2,7 @@ import type { DB } from "../../database/src/index.js";
 import {
   generatedConfigSchema,
   type GeneratedConfig,
+  type InControlRuleFile,
   getEntityInputSchema,
   getExampleInputSchema,
   getPageInputSchema,
@@ -138,5 +139,74 @@ export class KnowledgeService {
   explainConfig(input: unknown): string {
     const cfg = generatedConfigSchema.parse(input);
     return `Goal: ${cfg.goal}. Steps: ${cfg.steps.join(", ")}. Entities: ${cfg.entities.join(", ") || "none"}. Topics: ${cfg.topics.join(", ") || "none"}. Constraints: ${cfg.constraints.join(", ") || "none"}.`;
+  }
+
+  generateInControlRule(input: { ruleFile: InControlRuleFile; goal: string; params?: Record<string, unknown> }): Record<string, unknown> {
+    const mob = String(input.params?.mob ?? "minecraft:zombie");
+    const dimension = String(input.params?.dimension ?? "minecraft:overworld");
+
+    if (input.ruleFile === "spawner.json") {
+      return {
+        filePath: "config/incontrol/spawner.json",
+        rule: {
+          mob,
+          attempts: 20,
+          conditions: { dimension }
+        },
+        notes: ["spawner.json adds new spawn attempts", "Set every important condition explicitly"]
+      };
+    }
+
+    if (input.ruleFile === "spawn.json") {
+      return {
+        filePath: "config/incontrol/spawn.json",
+        rule: { mob, when: "position", result: "deny" },
+        notes: ["spawn.json changes or cancels existing spawn attempts", "Rules run in order within each when category"]
+      };
+    }
+
+    return {
+      filePath: `config/incontrol/${input.ruleFile}`,
+      rule: {},
+      notes: [`Use this file to implement: ${input.goal}`, "Consult search_docs for compatible conditions and actions"]
+    };
+  }
+
+  validateInControlRule(input: { ruleFile: InControlRuleFile; rule: Record<string, unknown> }): {
+    valid: boolean;
+    errors: string[];
+    hints: string[];
+  } {
+    const errors: string[] = [];
+    const hints: string[] = [];
+
+    if (input.ruleFile === "spawn.json") {
+      const when = input.rule.when;
+      const result = input.rule.result;
+      if (when !== undefined && !["position", "onjoin", "finalize", "despawn"].includes(String(when))) {
+        errors.push("spawn.json.when must be position, onjoin, finalize, or despawn");
+      }
+      if (result !== undefined && !["allow", "default", "deny", "deny_with_actions"].includes(String(result))) {
+        errors.push("spawn.json.result must be allow, default, deny, or deny_with_actions");
+      }
+      if (input.rule.result === "deny" && Object.keys(input.rule).some((key) => ["healthset", "helditem", "potion", "customname"].includes(key))) {
+        hints.push("result=deny cancels the spawn without running spawn actions; use deny_with_actions when actions are intended");
+      }
+    }
+
+    if (input.ruleFile === "spawner.json") {
+      if (input.rule.mob === undefined && input.rule.mobsfrombiome === undefined) {
+        errors.push("spawner.json requires mob or mobsfrombiome");
+      }
+      const conditions = input.rule.conditions;
+      if (!conditions || typeof conditions !== "object" || Array.isArray(conditions) || !("dimension" in conditions)) {
+        errors.push("spawner.json.conditions.dimension is required");
+      }
+      if (input.rule.norestrictions === true) {
+        hints.push("norestrictions bypasses mob restrictions and position spawn checks; use onjoin rules when that check must still run");
+      }
+    }
+
+    return { valid: errors.length === 0, errors, hints };
   }
 }

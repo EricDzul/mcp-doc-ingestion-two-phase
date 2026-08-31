@@ -1,5 +1,10 @@
 [
   {
+    "name": "incontroller-v1-20-1",
+    "type": "url",
+    "location": "https://mcjty.eu/docs/mods/control-mods/control-mods-20"
+  },
+  {
     "name": "knowledgebase-local",
     "type": "file",
     "location": "./config/sample-knowledge.json"

@@ -1,36 +1,47 @@
 {
   "documents": [
     {
-      "id": "intro-001",
-      "slug": "getting-started",
-      "title": "Getting Started",
-      "content": "This page explains how to initialize and query a neutral knowledge base.",
+      "id": "incontrol-rule-basics",
+      "slug": "incontrol-rule-basics",
+      "title": "inControl 1.20.1: reglas basicas",
+      "content": "Las reglas de inControl se guardan en config/incontrol. spawn.json controla intentos de spawn existentes; no agrega mobs nuevos. Para agregar intentos de spawn usa spawner.json y define conditions.dimension de forma explicita. Las reglas spawn.json se evalúan en orden por categoria when: position, onjoin, finalize o despawn. La primera regla coincidente detiene esa categoria salvo continue=true. Usa /incontrol reload tras guardar, /incontrol debug para diagnosticar y /incontrol showstats para revisar coincidencias.",
       "entities": [
         {
-          "type": "concept",
-          "name": "KnowledgeBase",
-          "description": "Domain-neutral documentation model"
+          "type": "rule_file",
+          "name": "spawn.json",
+          "description": "Cancela o modifica spawns existentes"
+        },
+        {
+          "type": "rule_file",
+          "name": "spawner.json",
+          "description": "Crea intentos de spawn personalizados por dimension"
         }
       ],
-      "topics": ["ingestion", "search"],
+      "topics": ["spawn", "spawner", "debugging", "rules"],
       "examples": [
         {
-          "title": "Basic Search",
-          "summary": "Run a full-text query",
-          "content": "Use search_docs with query='initialize'.",
-          "tags": ["search", "tool"]
+          "title": "Bloquear zombies en el Overworld",
+          "summary": "Regla para spawn.json",
+          "content": "{ \"mob\": \"minecraft:zombie\", \"dimension\": \"minecraft:overworld\", \"when\": \"position\", \"result\": \"deny\" }",
+          "tags": ["spawn.json", "deny", "zombie"]
+        },
+        {
+          "title": "Spawner personalizado minimo",
+          "summary": "Regla para spawner.json",
+          "content": "{ \"mob\": \"minecraft:zombie\", \"attempts\": 20, \"conditions\": { \"dimension\": \"minecraft:overworld\" } }",
+          "tags": ["spawner.json", "dimension", "zombie"]
         }
       ]
     }
   ],
   "actions": [
     {
-      "goalPattern": "onboard|start|initialize",
-      "actionName": "bootstrap_knowledge",
-      "description": "Create source config, ingest docs, validate search.",
+      "goalPattern": "bloquear|impedir|deny.*spawn",
+      "actionName": "create_spawn_deny_rule",
+      "description": "Crear una regla en spawn.json con condiciones especificas y result=deny.",
       "template": {
-        "steps": ["create_source", "run_ingest", "run_search"],
-        "required": ["source", "storage"]
+        "steps": ["crear_regla", "guardar_en_config_incontrol", "incontrol_reload", "incontrol_debug"],
+        "required": ["mob", "dimension"]
       }
     }
   ]

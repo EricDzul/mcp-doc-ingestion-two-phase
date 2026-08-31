@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { generateConfigInputSchema, validateConfigInputSchema, explainConfigInputSchema } from "../../../libs/types/src/index.js";
+import {
+  explainConfigInputSchema,
+  generateConfigInputSchema,
+  generateInControlRuleInputSchema,
+  validateConfigInputSchema,
+  validateInControlRuleInputSchema
+} from "../../../libs/types/src/index.js";
 import { KnowledgeService } from "../../../libs/catalog/src/knowledge-service.js";
 import { fail, ok } from "./response.js";
 
@@ -141,6 +147,31 @@ export function listTools(): Array<Record<string, unknown>> {
         },
         required: ["config"]
       }
+    },
+    {
+      name: "generate_incontrol_rule",
+      description: "Genera una regla inicial para inControl 1.20.1 en config/incontrol",
+      inputSchema: {
+        type: "object",
+        properties: {
+          ruleFile: { type: "string", enum: ["spawn.json", "spawner.json", "loot.json", "experience.json", "phases.json", "events.json"] },
+          goal: { type: "string" },
+          params: { type: "object", properties: { mob: { type: "string" }, dimension: { type: "string" } } }
+        },
+        required: ["ruleFile", "goal"]
+      }
+    },
+    {
+      name: "validate_incontrol_rule",
+      description: "Valida una regla de inControl 1.20.1 y señala errores frecuentes",
+      inputSchema: {
+        type: "object",
+        properties: {
+          ruleFile: { type: "string", enum: ["spawn.json", "spawner.json", "loot.json", "experience.json", "phases.json", "events.json"] },
+          rule: { type: "object" }
+        },
+        required: ["ruleFile", "rule"]
+      }
     }
   ];
 }
@@ -199,6 +230,14 @@ export function executeTool(service: KnowledgeService, name: string, args: unkno
       case "explain_config": {
         const input = explainConfigInputSchema.parse(args);
         return toToolResult(ok({ explanation: service.explainConfig(input.config) }));
+      }
+      case "generate_incontrol_rule": {
+        const input = generateInControlRuleInputSchema.parse(args);
+        return toToolResult(ok(service.generateInControlRule(input)));
+      }
+      case "validate_incontrol_rule": {
+        const input = validateInControlRuleInputSchema.parse(args);
+        return toToolResult(ok(service.validateInControlRule(input)));
       }
       default:
         return toToolResult(fail(`Unknown tool: ${name}`, ["Call list_tools to inspect available tools"]));

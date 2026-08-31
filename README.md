@@ -1,6 +1,6 @@
-# MCP Knowledge Server (Domain-Agnostic)
+# MCP inControl 1.20.1
 
-Proyecto MCP completo y ejecutable para documentacion/conocimiento con dos apps separadas:
+Servidor MCP para asistir a agentes en el uso del mod inControl para Minecraft Forge 1.20.1, especialmente al crear, revisar y depurar reglas JSON.
 
 - `app-ingestion`: ingesta incremental (fetch/parse/normalizacion/hash/upsert/indexado/metricas)
 - `app-mcp-server`: exposicion de herramientas MCP por `stdio`
@@ -172,18 +172,23 @@ La salida esperada es una linea por fuente:
 - **Modificar `sources.json` con otro `name` para la misma fuente**: el sistema la trata como fuente nueva y vuelve a marcar todo como `new`.
 - **Usar `type: "url"` sin CORS o acceso real**: la ingesta fallara completa para esa fuente con `failedItems += 1`.
 
-## Herramientas MCP implementadas
+## Herramientas MCP
 
-- `search_docs(query, filtros?)`
-- `get_page(id|slug)`
-- `list_entities(tipo, filtros?)`
-- `get_entity(tipo, id|name)`
-- `get_related_topics(topic)`
-- `get_example(filtro?)`
-- `suggest_actions_for_goal(goal)`
-- `generate_config(goal|params)`
-- `validate_config(config)`
-- `explain_config(config)`
+- `search_docs(query, filtros?)`: busca la referencia y recetas de inControl.
+- `get_page(id|slug)`: recupera una pagina indexada de la documentacion.
+- `get_example(filtro?)`: recupera una receta JSON lista para adaptar.
+- `suggest_actions_for_goal(goal)`: propone el flujo de implementacion para un objetivo.
+- `generate_incontrol_rule(ruleFile, goal, params?)`: genera una regla base para `spawn.json`, `spawner.json`, `loot.json`, `experience.json`, `phases.json` o `events.json`.
+- `validate_incontrol_rule(ruleFile, rule)`: valida campos obligatorios y errores frecuentes de `spawn.json` y `spawner.json`.
+
+Las herramientas genericas restantes se mantienen por compatibilidad, pero un agente debe priorizar las herramientas de reglas de inControl.
+
+### Flujo recomendado para un agente
+
+1. Consultar `search_docs` para identificar archivo, condiciones y acciones compatibles.
+2. Usar `generate_incontrol_rule` como base y completar las condiciones del objetivo.
+3. Ejecutar `validate_incontrol_rule` antes de escribir el JSON en `config/incontrol/<archivo>`.
+4. En el juego, ejecutar `/incontrol reload`; si la regla no coincide, usar `/incontrol debug` y `/incontrol showstats`.
 
 Todas responden en formato normalizado:
 
@@ -226,15 +231,23 @@ npm run mcp
 
 ## Configuracion de cliente MCP (stdio)
 
-Ejemplo en `config/mcp-client.stdio.example.json`:
+Antes de conectar un agente, instala dependencias, compila el servidor e ingesta el conocimiento. El proceso MCP escribe exclusivamente por `stdio`, por lo que el cliente debe iniciarlo y gestionarlo.
+
+```bash
+npm install
+npm run build
+npm run ingest
+```
+
+Copia el contenido de [config/mcp-client.stdio.example.json](config/mcp-client.stdio.example.json) en la configuracion MCP de tu agente. El ejemplo usa el ejecutable compilado y la ruta absoluta de este repositorio:
 
 ```json
 {
   "mcpServers": {
     "knowledgebase": {
-      "command": "npm",
-      "args": ["run", "mcp"],
-      "cwd": "d:/NestJS/mcp-in-controll",
+      "command": "node",
+      "args": ["dist/apps/app-mcp-server/src/index.js"],
+      "cwd": "d:/NestJS/mcp-incontroller-2",
       "env": {
         "DB_PATH": "./data/knowledge.db",
         "KNOWLEDGE_SOURCES_FILE": "./config/sources.json"
@@ -244,6 +257,8 @@ Ejemplo en `config/mcp-client.stdio.example.json`:
 }
 ```
 
-## Extension y neutralidad de dominio
+Tras guardar la configuracion, reinicia o recarga el cliente MCP. Para implementar reglas, el agente debe usar `search_docs`, `generate_incontrol_rule` y `validate_incontrol_rule`.
 
-El modelo de datos usa `KnowledgeBase` como ejemplo neutral. Puedes extender fuentes, parseadores y repositorios sin acoplar logica a un dominio especifico.
+## Alcance
+
+El conocimiento y las herramientas se orientan a inControl 1.20.1 y Forge. Las reglas generadas son una base y deben ajustarse a los IDs, dimensiones y mods reales del modpack.

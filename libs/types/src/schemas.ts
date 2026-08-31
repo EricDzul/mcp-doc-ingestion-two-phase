@@ -141,6 +141,26 @@ export const explainConfigInputSchema = z.object({
   config: generatedConfigSchema
 });
 
+export const inControlRuleFileSchema = z.enum([
+  "spawn.json",
+  "spawner.json",
+  "loot.json",
+  "experience.json",
+  "phases.json",
+  "events.json"
+]);
+
+export const generateInControlRuleInputSchema = z.object({
+  ruleFile: inControlRuleFileSchema,
+  goal: z.string().min(3),
+  params: z.record(z.unknown()).optional()
+});
+
+export const validateInControlRuleInputSchema = z.object({
+  ruleFile: inControlRuleFileSchema,
+  rule: z.record(z.unknown())
+});
+
 export type SourceConfig = z.infer<typeof sourceConfigSchema>;
 export type CanonicalPackage = z.infer<typeof canonicalPackageSchema>;
 export type CanonicalDocument = z.infer<typeof canonicalDocumentSchema>;
@@ -149,3 +169,4 @@ export type CanonicalExample = z.infer<typeof canonicalExampleSchema>;
 export type CanonicalAction = z.infer<typeof canonicalActionSchema>;
 export type NormalizedResponse = z.infer<typeof normalizedResponseSchema>;
 export type GeneratedConfig = z.infer<typeof generatedConfigSchema>;
+export type InControlRuleFile = z.infer<typeof inControlRuleFileSchema>;
